@@ -18,6 +18,7 @@ final class RemoteLink:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
     private var caps:ATVVCapabilities?
     private var deadline:Timer?, retry:Timer?, watchdog:Timer?, refresh:Timer?
     private var requested=false, mic=false, session:UInt8=0
+    let gain = MicrophoneGain()
     private var decoder=IMAADPCMDecoder()
     private var accumulator=FrameAccumulator()
     private var round=0
@@ -55,6 +56,7 @@ final class RemoteLink:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
             if let remote {manager?.cancelPeripheralConnection(remote)}
         }
         remote?.delegate=nil; remote=nil; tx=nil;audio=nil;control=nil;caps=nil
+        gain.end()
         mic=false;streaming=false;requested=false;session=0;lastEnd = -100
         decoder.reset();accumulator.reset();cancel()
         if battery != nil {battery=nil}
@@ -186,7 +188,7 @@ final class RemoteLink:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
         }
         lastAudio=uptime
         for frame in accumulator.append(data,frameSize:caps.frameSize){
-            samples(PCMPostprocessor.process(decoder.decode(frame),gainDB:0))
+            samples(gain.process(decoder.decode(frame)))
         }
     }
     private func receive(_ b:[UInt8]){
@@ -224,6 +226,7 @@ final class RemoteLink:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
     private func startStream()->Bool {
         deadline?.invalidate()
         guard begin() else {sendClose();mic=false;lastEnd=uptime;return false}
+        gain.begin()
         accumulator.reset();decoder.reset();streaming=true;lastAudio=uptime
         watchdog=Timer.scheduledTimer(withTimeInterval:0.5,repeats:true){[weak self] _ in
             guard let self, self.streaming, uptime-self.lastAudio>2.5 else {return}
@@ -233,6 +236,7 @@ final class RemoteLink:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
         return true
     }
     private func finish(){
+        gain.end()
         streaming=false;mic=false;lastEnd=uptime;watchdog?.invalidate();watchdog=nil
         end();changed()
     }

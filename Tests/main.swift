@@ -125,6 +125,7 @@ print("Total including TV focus tests:",assertions)
 final class TestDefaults:UserDefaults {
     var store:[String:Any]=[:]
     var reject=false
+    override func object(forKey key:String)->Any? {store[key]}
     override func set(_ value:Any?,forKey key:String){store[key]=value}
     override func string(forKey key:String)->String? {store[key] as? String}
     override func data(forKey key:String)->Data? {store[key] as? Data}
@@ -254,3 +255,66 @@ let upgrade = TestDefaults()
 upgrade.set(try! JSONEncoder().encode(devs),forKey:"profilesV1")
 check(Profile.load(save:true, defaults:upgrade, directory:dir).map(\.id) == devs.map(\.id), "preserve existing profiles")
 print("Including clean Mac checks:", assertions)
+
+// Microphone gain uses isolated preferences and deterministic 16 kHz PCM samples.
+let audioPrefs = TestDefaults()
+let gain = MicrophoneGain(defaults: audioPrefs)
+check(gain.label == "0 dB", "original level on upgrade")
+let phrase: [Int16] = [.min, -12000, 1000, 134, 32767, -2000, 25, .max]
+func legacyFilter(_ pcm: [Int16]) -> [Int16] {
+    var result = pcm
+    if pcm.count > 2 {
+        for i in 1..<(pcm.count - 1) {
+            result[i] = Int16((Int(pcm[i-1]) + 2 * Int(pcm[i]) + Int(pcm[i+1])) >> 2)
+        }
+    }
+    return result
+}
+gain.begin()
+check(gain.process([]).isEmpty && gain.meter.peak == nil, "no phantom samples")
+check(gain.process(phrase) == legacyFilter(phrase), "bit-exact original audio at 0 dB")
+gain.end()
+check(gain.meter.peak == 32768 && gain.meter.peakDB == 0 && !gain.meter.overloaded, "Int16 minimum peak")
+gain.set(6)
+check(gain.label == "+6 dB" && gain.meter.peak == nil, "label and clear old peak")
+check(MicrophoneGain(defaults:audioPrefs).decibels == 6, "restore gain on relaunch")
+gain.begin()
+check(gain.process([1000,-1000]) == [1995,-1995], "6 dB amplification")
+check(gain.process([20000,-20000]) == [.max,.min], "saturate both signs without wrapping")
+_ = gain.process([0,0])
+gain.end()
+check(gain.meter.overloaded && !gain.recording, "remember clipping for utterance")
+gain.set(-6)
+gain.begin()
+check(!gain.meter.overloaded && gain.recording, "new session clears overload")
+check(gain.process([1000,-1000]) == [501,-501], "6 dB attenuation")
+gain.set(6)
+let ramp = gain.process([Int16](repeating:1000,count:240))
+check(ramp.count == 240 && ramp[0] < 510 && ramp.last == 1995 && ramp == ramp.sorted(), "smooth live change")
+check(gain.process([1000]) == [1995], "settled next frame")
+gain.end()
+gain.set(80)
+check(gain.decibels == 24, "upper bound")
+gain.set(-99)
+check(gain.decibels == -24, "lower bound")
+gain.set(2.7)
+check(gain.decibels == 3, "one dB resolution")
+gain.set(0)
+gain.begin()
+check(gain.process(phrase) == legacyFilter(phrase), "reset to 0 dB")
+gain.end()
+for value in [Double.infinity, -Double.infinity, Double.nan] {
+    audioPrefs.set(value, forKey:MicrophoneGain.key)
+    check(MicrophoneGain(defaults:audioPrefs).decibels == 0, "reject non-finite preference")
+}
+check(audioPrefs.store.count == 1, "no audio or meter stored")
+for db in -24...24 {
+    gain.set(Double(db))
+    gain.begin()
+    let amplified = gain.process(phrase)
+    gain.end()
+    let multiplier = pow(10, Double(db)/20)
+    let expected = legacyFilter(phrase).map { Int16(clamping: Int((Double($0) * multiplier).rounded())) }
+    check(amplified == expected, "gain \(db) dB")
+}
+print("Total including microphone gain:", assertions)

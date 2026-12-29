@@ -8,6 +8,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     lazy var keys=Keys(mappings.layout)
     lazy var editor=MappingWindow(mappings){[weak self] in self?.keys.gestures.reset()}
     lazy var link=RemoteLink(profiles)
+    lazy var gainPanel=GainPanel(link.gain)
     let voice=Voice()
     let item=NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
     let menu=NSMenu()
@@ -36,6 +37,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         keys.changed = {[weak self] in self?.redrawSoon()}
         CodexFocus.shared.changed = {[weak self] in self?.redrawSoon()}
         keys.voiceDown = {[weak self] in self?.link.wake()}
+        link.gain.changed = {[weak self] in self?.redrawSoon()}
         link.changed = {[weak self] in self?.redrawSoon()}
         link.begin = {[weak self] in
             guard let self,self.running,self.keys.ready else {return false}
@@ -147,6 +149,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
             "ready":connected,"hid":keys.state,"accessibility":AXIsProcessTrusted(),
             "inputMonitoring":CGPreflightListenEventAccess(),"profiles":profiles.count,
             "tvFocus":CodexFocus.shared.result,"tvCount":CodexFocus.shared.count,"keyCount":keys.count,"sessions":voice.sessions,"lastPlayedSamples":voice.delivered,
+            "microphoneGainDB":link.gain.decibels,
             "reader":voice.reader,"voice":voice.state,"login":login.status.rawValue,
             "doubao":InputMethod.available,"driver":VirtualMicrophonePolicy.find() != nil]
         if let data=try? JSONSerialization.data(withJSONObject:snapshot,options:[.sortedKeys]){
@@ -171,6 +174,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         if CBManager.authorization == .denied {row("允许蓝牙…",#selector(privacy)).representedObject="Bluetooth"}
         if !InputMethod.available {row("未启用豆包输入法").isEnabled=false}
         if VirtualMicrophonePolicy.find()==nil {row("未找到 MiRemoteV 2ch").isEnabled=false}
+        row("话筒增益  "+link.gain.label+"…",#selector(openGain))
         row("按键映射…",#selector(openMapping),",")
         row("重新连接",#selector(reconnect)).isEnabled = !original && !voice.active && !link.streaming
         let loginRow=row(login.status == .requiresApproval ? "允许登录时启动…" : "登录时启动",#selector(toggleLogin))
@@ -179,6 +183,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         m.addItem(.separator())
         row("退出小米麦",#selector(quit),"q")
     }
+    @objc private func openGain(){gainPanel.show()}
     @objc private func openMapping(){editor.show()}
     @objc private func privacy(_ sender:NSMenuItem){
         if let target=sender.representedObject as? String,let url=URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_"+target){
@@ -202,6 +207,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
             "辅助功能 · "+(AXIsProcessTrusted() ? "已允许":"未允许"),
             "豆包输入法 · "+(InputMethod.available ? "可用":"请先启用"),
             "MiRemoteV 2ch · "+(VirtualMicrophonePolicy.find() != nil ? "可用":"未找到"),
+            "话筒增益 · "+link.gain.label,
             "TV 键 · "+CodexFocus.shared.result,"语音 · "+voice.state,"本次运行听写 \(voice.sessions) 次",status,
             "如授权后按键仍未连接，请退出并重新打开小米麦。"]
         a.informativeText=lines.filter{!$0.isEmpty}.joined(separator:"\n")

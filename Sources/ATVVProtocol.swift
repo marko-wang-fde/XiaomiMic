@@ -152,23 +152,27 @@ final class IMAADPCMDecoder {
 }
 
 enum PCMPostprocessor {
-    static func process(_ input: [Int16], gainDB: Double) -> [Int16] {
+    // Preserve the original smoothing filter at 0 dB. Ramp across one decoded
+    // frame on live changes to avoid introducing a discontinuity in the signal.
+    static func process(_ input: [Int16], from start: Double, to target: Double,
+                        meter: inout MicrophoneGain.Meter) -> [Int16] {
         guard !input.isEmpty else { return [] }
-        var filtered = input.map(Int.init)
-        if input.count >= 3 {
-            for index in 1..<(input.count - 1) {
-                filtered[index] = (
-                    Int(input[index - 1]) + 2 * Int(input[index]) + Int(input[index + 1])
-                ) >> 2
+        let step = (target - start) / Double(input.count)
+        var result = input
+        var peak = meter.peak ?? 0
+        for i in input.indices {
+            var value = Int(input[i])
+            if i > 0 && i + 1 < input.count {
+                value = (Int(input[i - 1]) + 2 * value + Int(input[i + 1])) >> 2
             }
+            let scaled = Int((Double(value) * (start + step * Double(i + 1))).rounded())
+            let sample = Int16(clamping: scaled)
+            if Int(sample) != scaled { meter.overloaded = true }
+            peak = max(peak, abs(Int(sample)))
+            result[i] = sample
         }
-        let finiteGainDB = gainDB.isFinite ? gainDB : 0
-        let safeGainDB = min(24.0, max(-24.0, finiteGainDB))
-        let gain = pow(10.0, safeGainDB / 20.0)
-        return filtered.map { value in
-            let scaled = Int((Double(value) * gain).rounded())
-            return Int16(min(32_767, max(-32_768, scaled)))
-        }
+        meter.peak = peak
+        return result
     }
 }
 
