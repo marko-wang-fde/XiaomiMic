@@ -6,6 +6,7 @@ import Combine
 final class MicrophoneGain: ObservableObject {
     static let range = -24.0...24.0
     static let key = "microphoneGainDB"
+    static let defaultDB = 12.0
     private let defaults: UserDefaults
     @Published private(set) var decibels: Double
     @Published private(set) var recording = false
@@ -32,7 +33,8 @@ final class MicrophoneGain: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        let value = Self.bounded((defaults.object(forKey: Self.key) as? NSNumber)?.doubleValue ?? 0)
+        let saved = defaults.object(forKey: Self.key)
+        let value = saved == nil ? Self.defaultDB : Self.bounded((saved as? NSNumber)?.doubleValue ?? 0)
         decibels = value
         target = pow(10, value / 20)
         previous = target

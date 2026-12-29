@@ -259,7 +259,14 @@ print("Including clean Mac checks:", assertions)
 // Microphone gain uses isolated preferences and deterministic 16 kHz PCM samples.
 let audioPrefs = TestDefaults()
 let gain = MicrophoneGain(defaults: audioPrefs)
-check(gain.label == "0 dB", "original level on upgrade")
+check(gain.label == "+12 dB", "fresh Mac starts at +12 dB")
+gain.begin()
+check(gain.process([1000, -1000]) == [3981, -3981], "initial audio uses +12 dB")
+gain.end()
+gain.set(16)
+check(MicrophoneGain(defaults: audioPrefs).decibels == 16, "local gain overrides fresh Mac default")
+gain.set(0)
+check(MicrophoneGain(defaults: audioPrefs).decibels == 0, "explicit original level survives relaunch")
 let phrase: [Int16] = [.min, -12000, 1000, 134, 32767, -2000, 25, .max]
 func legacyFilter(_ pcm: [Int16]) -> [Int16] {
     var result = pcm
