@@ -1,0 +1,45 @@
+{
+  "buttonBindings": {
+    "back": "deleteBackward",
+    "down": "arrowDown",
+    "home": "openCodex",
+    "left": "arrowLeft",
+    "menu": "disabled",
+    "ok": "returnKey",
+    "power": "focusInput",
+    "right": "arrowRight",
+    "tv": "focusInput",
+    "up": "arrowUp",
+    "volume_down": "volumeDown",
+    "volume_up": "volumeUp"
+  },
+  "buttonShortcuts": {
+    "menu": {
+      "keyCode": 36,
+      "keyLabel": "Return",
+      "modifierFlagsRawValue": 131072
+    }
+  },
+  "secondaryButtonBindings": {
+    "menu": {
+      "longPress": {
+        "action": "disabled"
+      }
+    },
+    "ok": {
+      "doubleClick": {
+        "action": "customShortcut",
+        "shortcut": {
+          "keyCode": 36,
+          "keyLabel": "Return",
+          "modifierFlagsRawValue": 131072
+        }
+      }
+    },
+    "power": {
+      "doubleClick": {
+        "action": "disabled"
+      }
+    }
+  }
+}

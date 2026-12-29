@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+build/
+*.app/
+*.pkg
+*.zip
+*.xcuserstate
+本机验收.md
+Resources/RC003-remote-photo.png

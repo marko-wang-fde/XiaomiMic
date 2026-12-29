@@ -1,0 +1,42 @@
+# Copyright
+
+## XiaomiMic · 小米麦
+
+Copyright (C) 2026 XiaomiMic contributors
+
+2026-12-29，基于 [HD838A 的无线麦 SayAll](https://github.com/HD838A/remote-mic-app/tree/ff3b090467447999d0daf0728febfb5d84cf154e) 改编，软件代码沿用 GPL-3.0-only。保留并适配 RC003 协议、按键、手势和映射画布，精简蓝牙、语音和菜单栏程序，加入 Codex 聚焦、独立预设、安装脚本和测试。小米麦使用独立绘制的蓝紫色气泡图标。
+
+下方保留原项目声明。其 App Logo 条款所称路径指无线麦原仓库中的文件。
+
+## 上游声明
+
+[English](https://github.com/HD838A/remote-mic-app/blob/ff3b090467447999d0daf0728febfb5d84cf154e/COPYRIGHT.en.md)
+
+**SayAll**
+
+Copyright (C) 2026 SayAll contributors
+
+本程序是一个 macOS 适配版本，其实现参考了 GPL-3.0-only 项目 [xxb26553663-star/remote-bridge-hub](https://github.com/xxb26553663-star/remote-bridge-hub)，参考提交为 `8a93f321ac71a602300c6cd77f7256fa4b63068e`。
+
+本项目的改动包括：
+
+- 带 Dock 与菜单栏入口的原生 SwiftUI/AppKit macOS 应用；
+- CoreBluetooth 连接与状态管理；
+- CoreAudio 输出设备选择；
+- IOHID 权限、按键读取与 macOS 动作注入；
+- macOS 构建、测试、安装和发布流程；
+- 从固定版本的 [BlackHole](THIRD_PARTY_NOTICES.md#blackhole) 源码构建的 `MiRemoteV2ch.driver` 虚拟麦克风方案。
+
+本适配作品的软件代码按 `GPL-3.0-only` 发布。完整许可见 [LICENSE.md](LICENSE.md)，第三方来源和归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## App Logo
+
+以下 App Logo 是独立的专有品牌资产，不属于 `GPL-3.0-only` 授权范围：
+
+- `Resources/AppIcon.png`；
+- `Resources/AppIcon.icns`；
+- `Resources/AppIcons/faceted-duck.png`；
+- 由上述文件生成或演绎的版本。
+允许在未经修改的无线麦官方源码和官方发行版本中原样分发。用于其他应用、Fork、修改版本、产品或品牌标识时，必须事先取得版权所有者的书面授权。完整条款见 [LOGO-LICENSE.md](https://github.com/HD838A/remote-mic-app/blob/ff3b090467447999d0daf0728febfb5d84cf154e/LOGO-LICENSE.md)。
+
+本声明不覆盖菜单栏状态图标、程序代码或未在上述列表中明确列出的其他项目资源。

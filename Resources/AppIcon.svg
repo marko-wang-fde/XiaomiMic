@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>小米麦</title>
+  <defs>
+    <linearGradient id="blue" x1="0" y1=".22" x2="1" y2=".78">
+      <stop stop-color="#0066ff"/>
+      <stop offset=".50" stop-color="#3032fa"/>
+      <stop offset="1" stop-color="#6604f9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#blue)" d="M387 82H637C736 82 783 82 831 108C867 127 897 157 916 193C942 241 942 288 942 387V637C942 736 942 783 916 831C897 867 867 897 831 916C783 942 736 942 637 942H387C288 942 241 942 193 916C157 897 127 867 108 831C82 783 82 736 82 637V387C82 288 82 241 108 193C127 157 157 127 193 108C241 82 288 82 387 82Z"/>
+  <path fill="#fff" d="M436 237H588C731 237 830 346 830 494C830 646 732 751 589 751H405Q391 751 382 756L291 810C270 822 246 805 253 781L278 708Q281 697 273 689C221 641 194 576 194 494C194 346 293 237 436 237Z"/>
+  <path fill="none" stroke="#1516d3" stroke-linecap="round" stroke-width="58" d="M328 476V512M420 428V560M512 383V605M604 428V560M696 476V512"/>
+</svg>
